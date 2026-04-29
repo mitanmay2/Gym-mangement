@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GymForge — Professional gym management system with member tracking, attendance, payments, and workouts.">
+  <title>GymForge — Gym Management System</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="bg-fx"><span></span><span></span><span></span></div>
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card glass-card">
+      <div class="login-logo"><div class="logo-icon lg"><i class="fas fa-dumbbell"></i></div></div>
+      <h2>GymForge</h2>
+      <p class="login-sub">Admin Login</p>
+      <form id="loginForm" novalidate>
+        <div class="form-group"><label><i class="fas fa-user"></i> Username</label><input type="text" id="loginUser" placeholder="admin" autocomplete="username"></div>
+        <div class="form-group"><label><i class="fas fa-lock"></i> Password</label><input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password"></div>
+        <p class="err center" id="loginErr"></p>
+        <button type="submit" class="btn-primary full"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+      </form>
+      <p class="login-hint">Default: admin / admin123</p>
+    </div>
+  </div>
+
+  <!-- ===== APP SHELL ===== -->
+  <div class="app-shell hidden" id="appShell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo"><div class="logo-icon"><i class="fas fa-dumbbell"></i></div><h1>GymForge</h1></div>
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-tab="dashboard"><i class="fas fa-chart-line"></i><span>Dashboard</span></button>
+        <button class="nav-btn" data-tab="members"><i class="fas fa-users"></i><span>Members</span></button>
+        <button class="nav-btn" data-tab="attendance"><i class="fas fa-calendar-check"></i><span>Attendance</span></button>
+        <button class="nav-btn" data-tab="payments"><i class="fas fa-credit-card"></i><span>Payments</span></button>
+        <button class="nav-btn" data-tab="workouts"><i class="fas fa-fire"></i><span>Workouts</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button class="menu-btn" id="menuBtn"><i class="fas fa-bars"></i></button>
+      <div class="logo-icon sm"><i class="fas fa-dumbbell"></i></div>
+      <h1>GymForge</h1>
+      <button class="theme-toggle" id="themeToggleMob"><i class="fas fa-moon" id="themeIconMob"></i></button>
+    </header>
+
+    <main class="main">
+      <!-- ===== DASHBOARD ===== -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="insight-bar" id="insightBar"><i class="fas fa-lightbulb"></i><p id="insightMsg">Loading insights...</p><button class="close-btn" onclick="this.parentElement.classList.add('hidden')"><i class="fas fa-times"></i></button></div>
+        <h2 class="page-title">Dashboard</h2>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-users"></i></div><div class="stat-info"><span class="stat-label">Total Members</span><span class="stat-value" id="statTotal">0</span></div></div>
+          <div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div class="stat-info"><span class="stat-label">Active</span><span class="stat-value" id="statActive">0</span></div></div>
+          <div class="stat-card"><div class="stat-icon red"><i class="fas fa-times-circle"></i></div><div class="stat-info"><span class="stat-label">Expired</span><span class="stat-value" id="statExpired">0</span></div></div>
+          <div class="stat-card"><div class="stat-icon gold"><i class="fas fa-indian-rupee-sign"></i></div><div class="stat-info"><span class="stat-label">Revenue</span><span class="stat-value" id="statRevenue">₹0</span></div></div>
+        </div>
+        <div class="charts-row">
+          <div class="glass-card chart-wrap"><h3 class="card-title"><i class="fas fa-chart-pie"></i> Plan Distribution</h3><div class="chart-box"><canvas id="planChart"></canvas></div><p class="chart-empty" id="planEmpty">No data yet</p></div>
+          <div class="glass-card chart-wrap"><h3 class="card-title"><i class="fas fa-chart-bar"></i> Monthly Joins</h3><div class="chart-box"><canvas id="joinChart"></canvas></div><p class="chart-empty" id="joinEmpty">No data yet</p></div>
+        </div>
+        <div class="glass-card"><h3 class="card-title"><i class="fas fa-clock"></i> Expiring Within 7 Days</h3><div id="expiringList" class="mini-list"></div><p class="empty-msg" id="expiringEmpty">No memberships expiring soon 🎉</p></div>
+      </section>
+
+      <!-- ===== MEMBERS ===== -->
+      <section class="tab-panel" id="tab-members">
+        <div class="page-header"><h2 class="page-title">Members</h2><div class="header-btns"><button class="btn-outline" onclick="exportCSV('members')"><i class="fas fa-download"></i> Export</button><button class="btn-primary" id="addMemberBtn"><i class="fas fa-plus"></i> Add Member</button></div></div>
+        <div class="toolbar">
+          <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search by name or phone..."></div>
+          <div class="filter-pills"><button class="pill active" data-mf="all">All</button><button class="pill" data-mf="active">Active</button><button class="pill" data-mf="expired">Expired</button></div>
+        </div>
+        <div class="glass-card table-card"><div class="table-wrap"><table><thead><tr><th>Name</th><th>Age</th><th>Phone</th><th>Plan</th><th>Joined</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead><tbody id="memberBody"></tbody></table></div><div class="empty-state" id="memberEmpty"><i class="fas fa-user-plus"></i><h3>No members found</h3><p>Add members to get started</p></div></div>
+      </section>
+
+      <!-- ===== ATTENDANCE ===== -->
+      <section class="tab-panel" id="tab-attendance">
+        <h2 class="page-title">Attendance</h2>
+        <div class="two-col">
+          <div class="glass-card"><h3 class="card-title"><i class="fas fa-clipboard-check"></i> Mark Today's Attendance</h3><div id="attendCheckList" class="check-list"></div><p class="empty-msg" id="attendEmpty">No active members</p><button class="btn-primary mt-16 hidden" id="saveAttBtn"><i class="fas fa-save"></i> Save Attendance</button></div>
+          <div class="glass-card"><h3 class="card-title"><i class="fas fa-history"></i> Attendance History</h3><div class="select-wrap"><select id="attendMemberSel"><option value="">Select member</option></select></div><div id="attendHistory" class="history-list"></div><div class="attend-stat hidden" id="attendStat"></div></div>
+        </div>
+      </section>
+
+      <!-- ===== PAYMENTS ===== -->
+      <section class="tab-panel" id="tab-payments">
+        <div class="page-header"><h2 class="page-title">Payments</h2><button class="btn-outline" onclick="exportCSV('payments')"><i class="fas fa-download"></i> Export</button></div>
+        <div class="two-col">
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fas fa-plus-circle"></i> Record Payment</h3>
+            <form id="paymentForm" novalidate>
+              <div class="form-group"><label><i class="fas fa-user"></i> Member</label><select id="payMember"><option value="">Select member</option></select></div>
+              <div class="form-group"><label><i class="fas fa-indian-rupee-sign"></i> Amount</label><input type="number" id="payAmount" placeholder="1000" min="1" step="1"></div>
+              <div class="form-group"><label><i class="fas fa-calendar"></i> Date</label><input type="date" id="payDate"></div>
+              <div class="form-group"><label><i class="fas fa-sticky-note"></i> Note</label><input type="text" id="payNote" placeholder="e.g. Monthly renewal"></div>
+              <button type="submit" class="btn-primary full"><i class="fas fa-check"></i> Record Payment</button>
+            </form>
+          </div>
+          <div class="glass-card"><h3 class="card-title"><i class="fas fa-history"></i> Payment History</h3><div id="paymentList" class="history-list"></div><p class="empty-msg" id="paymentEmpty">No payments recorded yet</p></div>
+        </div>
+      </section>
+
+      <!-- ===== WORKOUTS ===== -->
+      <section class="tab-panel" id="tab-workouts">
+        <h2 class="page-title">Workout Planner</h2>
+        <div class="two-col">
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fas fa-pen"></i> Assign Workout</h3>
+            <div class="form-group"><label><i class="fas fa-user"></i> Member</label><select id="wkMember"><option value="">Select member</option></select></div>
+            <div class="form-group"><label><i class="fas fa-calendar-day"></i> Day</label><select id="wkDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+            <div class="form-group"><label><i class="fas fa-dumbbell"></i> Exercises</label><textarea id="wkPlan" rows="3" placeholder="Bench Press 4x10, Squats 3x12..."></textarea></div>
+            <button class="btn-primary" id="assignWkBtn"><i class="fas fa-plus"></i> Assign</button>
+          </div>
+          <div class="glass-card"><h3 class="card-title"><i class="fas fa-calendar-week"></i> Weekly Schedule</h3><div class="select-wrap"><select id="wkViewMember"><option value="">Select member</option></select></div><div id="weeklyGrid" class="weekly-grid"></div><p class="empty-msg" id="weeklyEmpty">Select a member</p></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Member Modal -->
+  <div class="modal-overlay" id="memberModal">
+    <div class="modal glass-card">
+      <button class="modal-close" onclick="closeModal('memberModal')"><i class="fas fa-times"></i></button>
+      <h3><i class="fas fa-user-plus"></i> Add New Member</h3>
+      <form id="memberForm" novalidate>
+        <div class="form-group"><label><i class="fas fa-user"></i> Full Name</label><input type="text" id="mName" placeholder="Rahul Sharma" maxlength="100"><span class="err" id="mNameErr"></span></div>
+        <div class="form-group"><label><i class="fas fa-birthday-cake"></i> Age</label><input type="number" id="mAge" placeholder="25" min="10" max="99"><span class="err" id="mAgeErr"></span></div>
+        <div class="form-group"><label><i class="fas fa-phone"></i> Phone</label><input type="tel" id="mPhone" placeholder="9876543210" maxlength="10"><span class="err" id="mPhoneErr"></span></div>
+        <div class="form-group"><label><i class="fas fa-tag"></i> Plan</label><select id="mPlan"><option value="" disabled selected>Select plan</option><option value="Monthly">Monthly — ₹1,000</option><option value="Quarterly">Quarterly — ₹2,500</option><option value="Yearly">Yearly — ₹8,000</option></select><span class="err" id="mPlanErr"></span></div>
+        <div class="form-group"><label><i class="fas fa-calendar"></i> Join Date</label><input type="date" id="mDate"><span class="err" id="mDateErr"></span></div>
+        <button type="submit" class="btn-primary full"><i class="fas fa-check"></i> Add Member</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal glass-card sm">
+      <div class="modal-icon red"><i class="fas fa-trash-alt"></i></div>
+      <h3>Delete Member?</h3>
+      <p>All associated data will be permanently removed.</p>
+      <div class="modal-btns"><button class="btn-ghost" onclick="closeModal('deleteModal')">Cancel</button><button class="btn-danger" id="delConfirmBtn">Delete</button></div>
+    </div>
+  </div>
+
+  <!-- Notification Bell -->
+  <button class="notif-bell" id="notifBell"><i class="fas fa-bell"></i><span class="notif-badge hidden" id="notifBadge">0</span></button>
+  <div class="notif-popup" id="notifPopup"><div class="notif-content glass-card"><div class="notif-header"><i class="fas fa-bell"></i><h4>Alerts</h4><button class="close-btn" onclick="$('#notifPopup').classList.remove('active')"><i class="fas fa-times"></i></button></div><div id="notifBody" class="notif-body"></div></div></div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
